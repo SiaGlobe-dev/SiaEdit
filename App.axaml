@@ -1,0 +1,14 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaPLC-AiStudio (SiaGlobe, SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SiaEdit.App"
+             RequestedThemeVariant="Light">
+  <Application.Styles>
+    <FluentTheme />
+    <!-- Единственный источник стилей оболочки/контролов — SiaGlobe.UI.Kit. -->
+    <StyleInclude Source="avares://SiaGlobe.UI.Kit/Assets/SiaControls.axaml" />
+    <!-- Вендорные стили редактора и выбора цвета (локальных стилей и ресурсов нет). -->
+    <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+    <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+  </Application.Styles>
+</Application>

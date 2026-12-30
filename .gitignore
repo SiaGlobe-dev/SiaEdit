@@ -1,0 +1,61 @@
+# SiaEdit — .NET 10 / C# / Avalonia
+bin/
+obj/
+publish/
+publish-debug/
+artifacts/
+TestResults/
+*.pdb
+*.user
+*.suo
+*.cache
+.vs/
+.idea/
+.vscode/
+
+# Built binaries and bundled libraries (produced by SiaPublish)
+*.exe
+*.dll
+*.nupkg
+*.snupkg
+*.deps.json
+*.runtimeconfig.json
+SiaEdit.exe.WebView2/
+
+# Internal build contract, local settings and logs
+build.json
+Directory.Build.props
+config.json
+ui.json
+*.log
+*.log.*
+*.bak
+*.tmp
+temp/
+cache/
+
+# Retired helper and local secrets
+lang_SiaUpdater/
+themes_SiaUpdater/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+secrets.json
+
+# Internal docs and archives
+docs/
+HANDOFF.md
+*.zip
+*.7z
+
+# Patch debris and OS files
+*.orig
+*.rej
+*.swp
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store

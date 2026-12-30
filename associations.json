@@ -1,0 +1,164 @@
+{
+  ".txt": {
+    "enabled": true,
+    "mode": "editor",
+    "split": false,
+    "color": "#14ad00"
+  },
+  ".json": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".md": {
+    "enabled": true,
+    "mode": "editor",
+    "split": false,
+    "color": "#eb24e4"
+  },
+  ".csv": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".log": {
+    "enabled": true,
+    "mode": "editor",
+    "split": false,
+    "color": "#ac24eb"
+  },
+  ".xml": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".yaml": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#0096be"
+  },
+  ".yml": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#0096be"
+  },
+  ".ini": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".cfg": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".toml": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".htm": {
+    "enabled": false,
+    "mode": "site",
+    "split": true,
+    "color": "#2563eb"
+  },
+  ".html": {
+    "enabled": false,
+    "mode": "site",
+    "split": true,
+    "color": "#2563eb"
+  },
+  ".mht": {
+    "enabled": false,
+    "mode": "site",
+    "split": true,
+    "color": "#2563eb"
+  },
+  ".mhtml": {
+    "enabled": false,
+    "mode": "site",
+    "split": true,
+    "color": "#2563eb"
+  },
+  ".css": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".js": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".mjs": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".py": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".rs": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".ps1": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".bat": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".cmd": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".sql": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".svg": {
+    "enabled": false,
+    "mode": "editor",
+    "split": false,
+    "color": "#2563eb"
+  },
+  ".ino": {
+    "enabled": true,
+    "mode": "editor",
+    "split": false,
+    "color": "#02b6aa"
+  },
+  ".pdf": {
+    "enabled": true,
+    "mode": "site",
+    "split": true,
+    "color": "#e16805"
+  }
+}

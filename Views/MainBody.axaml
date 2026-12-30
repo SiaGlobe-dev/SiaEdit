@@ -1,0 +1,91 @@
+<!-- MIT License · Copyright (c) 2026 Elena Me · SiaGlobe (SiaPLC) · Source: https://siaplc.ru · MANIFEST-CODE-MIT -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ae="using:AvaloniaEdit"
+             xmlns:icons="using:SiaGlobe.UI.Kit.Icons"
+             x:Class="SiaEdit.Views.MainBody">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <!-- Панель действий: файловые операции — компактные иконки, без кнопки «?» -->
+    <Border Grid.Row="0" Background="{DynamicResource FlPanelAltBrush}" BorderBrush="{DynamicResource FlLineBrush}"
+            BorderThickness="0,0,0,1" Padding="12,8">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="ghost" Width="40" Height="40" Padding="0" Command="{Binding NewCommand}"
+                  ToolTip.Tip="{Binding Loc[toolbar.new_tip]}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+            <icons:SiaIcon IconId="ICON-019" IconSize="22" ColorKey="FlTextBrush"/>
+          </Button>
+          <Button Classes="ghost" Width="40" Height="40" Padding="0" Command="{Binding OpenCommand}"
+                  ToolTip.Tip="{Binding Loc[toolbar.open_tip]}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+            <icons:SiaIcon IconId="ICON-014" IconSize="22" ColorKey="FlTextBrush"/>
+          </Button>
+          <Button Classes="ghost" Width="40" Height="40" Padding="0" Command="{Binding SaveCommand}"
+                  ToolTip.Tip="{Binding Loc[toolbar.save_tip]}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+            <icons:SiaIcon IconId="ICON-042" IconSize="22" ColorKey="FlTextBrush"/>
+          </Button>
+          <Button Classes="ghost" Width="40" Height="40" Padding="0" Command="{Binding SaveAsCommand}"
+                  ToolTip.Tip="{Binding Loc[toolbar.saveas_tip]}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+            <icons:SiaIcon IconId="ICON-043" IconSize="22" ColorKey="FlTextBrush"/>
+          </Button>
+          <Border Width="1" Height="24" Margin="6,0" Background="{DynamicResource FlLineBrush}" VerticalAlignment="Center"/>
+          <TextBox x:Name="SearchBox" Width="180" Height="38" VerticalAlignment="Center"
+                   PlaceholderText="{Binding Loc[toolbar.search_placeholder]}"
+                   Text="{Binding SearchText, Mode=TwoWay}"
+                   ToolTip.Tip="{Binding Loc[ui.search_tip]}"
+                   KeyDown="OnSearchKeyDown"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <ComboBox MinWidth="156" Height="38" VerticalAlignment="Center"
+                    ItemsSource="{Binding EncodingLabels}"
+                    SelectedItem="{Binding SelectedEncoding, Mode=TwoWay}"
+                    ToolTip.Tip="{Binding EncodingTooltip}"/>
+          <Button Classes="ghost" Width="38" Height="38" Padding="0" Command="{Binding ConvertEncodingCommand}"
+                  ToolTip.Tip="{Binding Loc[toolbar.encoding_apply_tip]}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+            <icons:SiaIcon IconId="ICON-011" IconSize="20" ColorKey="FlTextBrush"/>
+          </Button>
+          <Border Width="1" Height="24" Margin="6,0" Background="{DynamicResource FlLineBrush}" VerticalAlignment="Center"/>
+          <ToggleSwitch Classes="sia" IsChecked="{Binding SplitEnabled, Mode=TwoWay}"
+                        Content="{Binding Loc[toolbar.split]}" OnContent="{Binding Loc[toolbar.on]}" OffContent="{Binding Loc[toolbar.off]}"
+                        ToolTip.Tip="{Binding Loc[toolbar.split_tip]}" VerticalAlignment="Center"/>
+          <ToggleSwitch Classes="sia" IsChecked="{Binding WordWrap, Mode=TwoWay}"
+                        Content="{Binding Loc[toolbar.wrap]}" OnContent="{Binding Loc[toolbar.on]}" OffContent="{Binding Loc[toolbar.off]}"
+                        ToolTip.Tip="{Binding Loc[toolbar.wrap_tip]}" VerticalAlignment="Center"/>
+          <Button Classes="ghost" Content="{Binding Loc[toolbar.preview]}" Command="{Binding TogglePreviewCommand}"
+                  Height="38" Padding="12,0" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" x:Name="BodyGrid" ColumnDefinitions="*,*">
+      <Border Grid.Column="0" x:Name="EditorHost" Background="White">
+        <ae:TextEditor x:Name="Editor"
+                       IsReadOnly="False"
+                       ShowLineNumbers="True"
+                       WordWrap="True"
+                       FontFamily="Cascadia Mono,Consolas,Segoe UI"
+                       FontSize="16"
+                       HorizontalScrollBarVisibility="Disabled"
+                       VerticalScrollBarVisibility="Auto"
+                       Padding="8"
+                       Background="White"
+                       Foreground="#1F2937"/>
+      </Border>
+      <Border Grid.Column="1" x:Name="PreviewHost" IsVisible="False" Background="White"
+              BorderBrush="{DynamicResource FlLineBrush}" BorderThickness="0">
+        <NativeWebView x:Name="Web"/>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2" Background="{DynamicResource FlHeaderBrush}" BorderBrush="{DynamicResource FlLineBrush}"
+            BorderThickness="0,1,0,0" Padding="14,6">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" VerticalAlignment="Center">
+        <TextBlock Grid.Column="0" Text="{Binding CaretText}" FontWeight="Bold" Foreground="{DynamicResource FlTextBrush}" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Text="{Binding SelectionText}" Margin="14,0,0,0" Foreground="{DynamicResource FlMutedBrush}" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="2" Text="{Binding CountsText}" Margin="14,0,0,0" Foreground="{DynamicResource FlMutedBrush}" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="3" Text="{Binding LanguageLabel}" Margin="14,0,0,0" Foreground="{DynamicResource FlMutedBrush}" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="4" Text="{Binding StatusText}" Margin="14,0,0,0" Foreground="{DynamicResource FlMutedBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="5" Text="{Binding DirtyText}" Foreground="{Binding DirtyBrush}" FontWeight="Bold" Margin="14,0,0,0" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>
