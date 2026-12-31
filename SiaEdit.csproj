@@ -9,9 +9,9 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
-    <Version>1.0.174</Version>
-    <FileVersion>1.0.174</FileVersion>
-    <AssemblyVersion>1.0.174</AssemblyVersion>
+    <Version>1.0.175</Version>
+    <FileVersion>1.0.175</FileVersion>
+    <AssemblyVersion>1.0.175</AssemblyVersion>
     <Product>SiaEdit</Product>
     <FileDescription>SiaEdit — текстовый редактор</FileDescription>
     <LangVersion>latest</LangVersion>

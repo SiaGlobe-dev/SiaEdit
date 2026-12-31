@@ -718,8 +718,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public string CheckUpdates()
     {
-        Updater.Start(silent: false);
-        return Localizer.Instance["status.update_started"];
+        return Localizer.Instance[Updater.Start(silent: false) ? "status.update_started" : "status.update_missing"];
     }
 
     // ------------------------------------------------------------------ API

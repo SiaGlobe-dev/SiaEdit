@@ -1,1 +1,49 @@
-{"schema": "sia.showcase/1", "id": "SiaEdit", "lang": "en", "title": "SiaEdit — SiaGlobe text editor", "summary": "A fast Windows notepad on SiaGlobe.UI.Kit: text, code and Markdown with highlighting, line numbers, encodings, search, split view and built-in HTML/PDF preview. Three languages RU/EN/ZH and four themes, theme and language are dropdown lists in the header.", "description": [{"title": "Unified interface standard", "text": "SiaGlobe.UI.Kit shell with theme list, privacy eye and non-modal settings; the action bar uses compact icon buttons."}, {"title": "Text and code", "text": "Opens txt, json, md, csv, log, xml, yaml, ini, toml, html, css, js, py, ps1, bat, sql, svg with syntax highlighting and line numbers."}, {"title": "Preview and encodings", "text": "Markdown is rendered side by side, HTML and PDF open in the built-in viewer; UTF-8 (with and without BOM), UTF-16 and Windows-1251 can be converted."}], "features": [{"title": "Icon action bar", "text": "New, Open, Save and Save As are compact icon buttons with tooltips."}, {"title": "Switches instead of checkboxes", "text": "Compact «2 panes» and «Word wrap» toggles with clear state."}, {"title": "Search and shortcuts", "text": "Search box, Ctrl+F, F3 and Shift+F3; Ctrl+mouse wheel changes font size."}, {"title": "Associations and tray", "text": "Dedicated file-association window, tray work and a «No tray» option in general settings."}], "themes": [{"id": "luma-1", "title": "LUMA-1", "preview": "preview-luma-1.webp", "screen": "screen-luma-1.png"}]}
+{
+  "schema": "sia.showcase/1",
+  "id": "SiaEdit",
+  "lang": "en",
+  "title": "SiaEdit — SiaGlobe text editor",
+  "summary": "A fast Windows notepad on SiaGlobe.UI.Kit: text, code and Markdown with highlighting, line numbers, encodings, search, split view and built-in HTML/PDF preview. Three languages RU/EN/ZH and four themes, theme and language are dropdown lists in the header.",
+  "description": [
+    {
+      "title": "Unified interface standard",
+      "text": "SiaGlobe.UI.Kit shell with theme list, privacy eye and non-modal settings; the action bar uses compact icon buttons."
+    },
+    {
+      "title": "Text and code",
+      "text": "Opens txt, json, md, csv, log, xml, yaml, ini, toml, html, css, js, py, ps1, bat, sql, svg with syntax highlighting and line numbers."
+    },
+    {
+      "title": "Preview and encodings",
+      "text": "Markdown is rendered side by side, HTML and PDF open in the built-in viewer; UTF-8 (with and without BOM), UTF-16 and Windows-1251 can be converted."
+    }
+  ],
+  "features": [
+    {
+      "title": "Icon action bar",
+      "text": "New, Open, Save and Save As are compact icon buttons with tooltips."
+    },
+    {
+      "title": "Switches instead of checkboxes",
+      "text": "Compact «2 panes» and «Word wrap» toggles with clear state."
+    },
+    {
+      "title": "Search and shortcuts",
+      "text": "Search box, Ctrl+F, F3 and Shift+F3; Ctrl+mouse wheel changes font size."
+    },
+    {
+      "title": "Associations and tray",
+      "text": "Dedicated file-association window, tray work and a «No tray» option in general settings."
+    }
+  ],
+  "themes": [
+    {
+      "id": "luma-1",
+      "title": "LUMA-1",
+      "preview": "preview-luma-1.webp",
+      "screen": "screen-luma-1.png"
+    }
+  ],
+  "repo": "https://github.com/SiaGlobe-dev/SiaEdit",
+  "releases_url": "https://github.com/SiaGlobe-dev/SiaEdit/releases"
+}
