@@ -12,6 +12,7 @@ using SiaEdit.ViewModels;
 using SiaEdit.Views;
 using SiaGlobe.UI.Kit;
 using SiaGlobe.UI.Kit.Controls;
+using SiaGlobe.UI.Kit.Updates;
 using SiaGlobe.UI.Kit.Windows;
 
 namespace SiaEdit;
@@ -108,8 +109,14 @@ public sealed class MainWindow : SiaShellWindow
         _vm?.OnRuntimeChanged();
     }
 
-    /// <summary>Штатная проверка обновлений из шапки/настроек: только ручной запуск SiaUpdater.</summary>
-    public string? CheckUpdatesFromHeader() => _vm.CheckUpdates();
+    /// <summary>Штатная кнопка обновления запускает именной SiaSetup; без него показывает окно Kit с ожидаемым путём.</summary>
+    public string? CheckUpdatesFromHeader()
+    {
+        SiaSetupLaunchResult launch = Updater.Start(silent: false);
+        if (launch.Started) return Localizer.Instance["status.update_started"];
+        _ = SiaUpdateNoticeWindow.ShowAsync(this, _runtime, launch);
+        return SiaUpdateNoticeWindow.Message(_runtime, launch);
+    }
 
     /// <summary>Открыть окно ассоциаций файлов из действия шапки.</summary>
     public string? OpenAssociationsFromHeader()

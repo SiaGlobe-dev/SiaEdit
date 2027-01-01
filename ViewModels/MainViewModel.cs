@@ -716,11 +716,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         });
     }
 
-    public string CheckUpdates()
-    {
-        return Localizer.Instance[Updater.Start(silent: false) ? "status.update_started" : "status.update_missing"];
-    }
-
     // ------------------------------------------------------------------ API
     public void OpenFromApi(string path)
     {
