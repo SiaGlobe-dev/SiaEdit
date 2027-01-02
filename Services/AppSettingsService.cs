@@ -10,6 +10,9 @@ namespace SiaEdit.Services;
 /// <summary>Локальный config.json программы (порт API, кодировка по умолчанию, размер шрифта).</summary>
 public sealed class AppSettingsService
 {
+    /// <summary>Один встроенный порт API для обеих копий; config.json лишь переопределяет его.</summary>
+    public const int DefaultPort = 48878;
+
     private readonly string _path;
     private JsonObject _cfg = new();
 
@@ -22,8 +25,12 @@ public sealed class AppSettingsService
             if (File.Exists(_path))
                 _cfg = JsonNode.Parse(File.ReadAllText(_path, Encoding.UTF8)) as JsonObject ?? new JsonObject();
         }
-        catch { _cfg = new JsonObject(); }
-        _cfg["port"] ??= 48878;
+        catch (Exception ex)
+        {
+            ProgramLog.WriteCrash($"config.json: чтение {_path}", ex);
+            _cfg = new JsonObject();
+        }
+        _cfg["port"] ??= DefaultPort;
         _cfg["encoding_default"] ??= DocumentService.Utf8;
         return _cfg;
     }
@@ -36,7 +43,10 @@ public sealed class AppSettingsService
                 _cfg.ToJsonString(new JsonSerializerOptions { WriteIndented = true }),
                 new UTF8Encoding(false));
         }
-        catch { }
+        catch (Exception ex)
+        {
+            ProgramLog.WriteCrash($"config.json: запись {_path}", ex);
+        }
     }
 
     public bool Bool(string key, bool fallback)

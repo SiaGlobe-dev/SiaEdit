@@ -109,7 +109,7 @@ public sealed class MainWindow : SiaShellWindow
         _vm?.OnRuntimeChanged();
     }
 
-    /// <summary>Штатная кнопка обновления запускает именной SiaSetup; без него показывает окно Kit с ожидаемым путём.</summary>
+    /// <summary>Штатная кнопка обновления запускает универсальный SiaSetup; без него показывает окно Kit с ожидаемым путём.</summary>
     public string? CheckUpdatesFromHeader()
     {
         SiaSetupLaunchResult launch = Updater.Start(silent: false);

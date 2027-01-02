@@ -103,8 +103,10 @@ public static class Associations
     {
         var icons = 0;
         var registered = 0;
+        var list = entries.ToList();
+        ProgramLog.Write($"ассоциации: применение настроек, типов={list.Count}");
 
-        foreach (var entry in entries)
+        foreach (var entry in list)
         {
             try
             {
@@ -116,13 +118,15 @@ public static class Associations
                 SetAssociation(entry, exe, icon);
                 if (entry.Enabled) registered++;
             }
-            catch
+            catch (Exception ex)
             {
                 // один тип не должен ломать остальные
+                ProgramLog.WriteCrash($"ассоциации: применение {entry.Ext}", ex);
             }
         }
 
         NotifyShell();
+        ProgramLog.Write($"ассоциации: применение завершено, иконок={icons}, включённых типов={registered}");
         return (icons, registered);
     }
 
@@ -158,11 +162,13 @@ public static class Associations
             {
                 openWith?.SetValue(prog, Array.Empty<byte>(), RegistryValueKind.None);
             }
+            ProgramLog.Write($"ассоциации: включена {ext} → {exe}");
         }
         else
         {
             // Убираем только своё: ProgId и нашу запись, чужие ассоциации не трогаем.
-            try { Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\{prog}", false); } catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\{prog}", false); }
+            catch (Exception ex) { ProgramLog.WriteCrash($"ассоциации: удаление ProgID {prog}", ex); }
 
             try
             {
@@ -172,7 +178,8 @@ public static class Associations
                 using var openWith = Registry.CurrentUser.OpenSubKey($@"Software\Classes\{ext}\OpenWithProgids", writable: true);
                 openWith?.DeleteValue(prog, false);
             }
-            catch { }
+            catch (Exception ex) { ProgramLog.WriteCrash($"ассоциации: отключение {ext}", ex); }
+            ProgramLog.Write($"ассоциации: выключена {ext}");
         }
     }
 

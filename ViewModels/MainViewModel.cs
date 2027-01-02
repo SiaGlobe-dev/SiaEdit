@@ -205,6 +205,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public Func<string>? LanguagePickerProvider { get; set; }
     public Func<bool>? LanguageListPresentProvider { get; set; }
     public Action? ShowWindowRequested { get; set; }
+    /// <summary>Итог последней попытки открыть файл из API/второй копии — для честного подтверждения.</summary>
+    public bool LastOpenSucceeded { get; private set; } = true;
     public Action? FocusSearchRequested { get; set; }
     public Action? TrayVisibilityRequested { get; set; }
 
@@ -225,7 +227,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public void StartApi()
     {
-        _api = new EditApiServer(this, _settings.Num("port", 48878));
+        _api = new EditApiServer(this, _settings.Num("port", AppSettingsService.DefaultPort));
         _api.Start();
     }
 
@@ -296,7 +298,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             string? path = await _dialogs.OpenFileAsync();
             if (!string.IsNullOrWhiteSpace(path)) OpenPathCore(path!);
         }
-        catch (Exception ex) { SetStatusKey("status.file_pick_failed_fmt", ex.Message); }
+        catch (Exception ex)
+        {
+            ProgramLog.WriteCrash("диалог открытия файла", ex);
+            SetStatusKey("status.file_pick_failed_fmt", ex.Message);
+        }
     }
 
     public void OpenPath(string path)
@@ -307,20 +313,26 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void OpenPathCore(string path)
     {
+        LastOpenSucceeded = false;
         try
         {
+            ProgramLog.Write($"открытие файла: {path}");
             if (Path.GetExtension(path).Equals(".lnk", StringComparison.OrdinalIgnoreCase))
             {
+                ProgramLog.Write($"открытие файла отклонено: ссылка .lnk не открывается как документ — {path}");
                 SetStatusKey("status.lnk_skip");
                 return;
             }
             if (Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
             {
+                ProgramLog.Write($"файл PDF: передаю встроенному просмотрщику — {path}");
                 ShowPdf(path);
+                LastOpenSucceeded = true;
                 return;
             }
 
             LoadedDocument doc = DocumentService.Load(path);
+            ProgramLog.Write($"файл прочитан: {path}; кодировка={doc.EncodingLabel}; символов={doc.Text.Length}; байт BOM={doc.BomLength}");
             _surface?.SetText(doc.Text);
             _path = path;
             _dirty = false;
@@ -345,9 +357,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             if (_editorMode == "site" || PreviewPaneShown) RenderPreview();
             RefreshHeader();
             SetStatusKey("status.opened_fmt", path);
+            LastOpenSucceeded = true;
+            ProgramLog.Write($"файл открыт в редакторе: {path}; режим={_editorMode}");
         }
         catch (Exception e)
         {
+            ProgramLog.WriteCrash($"открытие файла {path}", e);
             SetStatusKey("status.open_failed_fmt", e.Message);
         }
     }
@@ -377,6 +392,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
         catch (Exception e)
         {
+            ProgramLog.WriteCrash($"PDF: встроенный просмотр {path}", e);
             OpenExternally(path);
             SetStatusKey("status.pdf_external_fmt", e.Message);
         }
@@ -385,7 +401,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private static void OpenExternally(string path)
     {
         try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true }); }
-        catch { }
+        catch (Exception e) { ProgramLog.WriteCrash($"PDF: внешнее открытие {path}", e); }
     }
 
     private string ModeFor(string path)
@@ -411,6 +427,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
         catch (Exception e)
         {
+            ProgramLog.WriteCrash($"сохранение файла {path}", e);
             SetStatusKey("status.save_failed_fmt", e.Message);
             return false;
         }
@@ -431,7 +448,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             string? path = await _dialogs.SaveFileAsync(Path.GetFileName(_path) ?? Localizer.Instance["dialog.new_file_name"]);
             if (!string.IsNullOrWhiteSpace(path)) SaveTo(path!, true);
         }
-        catch (Exception ex) { SetStatusKey("status.save_failed_fmt", ex.Message); }
+        catch (Exception ex)
+        {
+            ProgramLog.WriteCrash("диалог сохранения файла", ex);
+            SetStatusKey("status.save_failed_fmt", ex.Message);
+        }
     }
 
     public async Task<bool> ConfirmSaveIfDirtyAsync()
@@ -678,6 +699,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         try
         {
+            // Окно могло быть скрыто в трее: диалог ассоциаций должен иметь видимого владельца.
+            ShowWindowRequested?.Invoke();
             ProgramLog.Write("ассоциации: открываю окно");
             _dialogs?.ShowAssociations(_assoc, () => AssociationsStore.Save(_assocPath, _assoc));
         }
@@ -687,33 +710,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public void OpenAssociationsFromApi()
     {
         Dispatcher.UIThread.Post(OpenAssociations);
-    }
-
-    public JsonObject SetAssociationFromApi(string ext, bool on)
-    {
-        return Dispatcher.UIThread.Invoke(() =>
-        {
-            if (_assoc.TryGetValue(ext, out var entry))
-            {
-                entry.Enabled = on;
-                string exe = Environment.ProcessPath ?? Path.Combine(_dir, "SiaEdit.exe");
-                Associations.SetAssociation(entry, exe, Associations.IconPath(_dir, ext));
-                Associations.NotifyShell();
-                AssociationsStore.Save(_assocPath, _assoc);
-            }
-            return new JsonObject { ["ok"] = true, ["ext"] = ext, ["enabled"] = on };
-        });
-    }
-
-    public JsonObject ApplyAssociationsFromApi()
-    {
-        return Dispatcher.UIThread.Invoke(() =>
-        {
-            string exe = Environment.ProcessPath ?? Path.Combine(_dir, "SiaEdit.exe");
-            var (icons, registered) = Associations.Apply(_dir, exe, _assoc.Values);
-            AssociationsStore.Save(_assocPath, _assoc);
-            return new JsonObject { ["ok"] = true, ["icons"] = icons, ["registered"] = registered };
-        });
     }
 
     // ------------------------------------------------------------------ API

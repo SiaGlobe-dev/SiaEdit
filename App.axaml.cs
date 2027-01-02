@@ -96,6 +96,8 @@ public partial class App : Application
             SiaUiRuntime runtime = SiaUiBootstrap.Use(SiaManifestLoader.Load(manifestJson), host,
                 Path.Combine(baseDir, "ui.json"), Path.Combine(baseDir, "config.json"));
             runtime.ApplyToApplication();
+            TrayVisible = !EditUi.NoTray;
+            ProgramLog.Write($"UI: инициализация, start_in_tray={runtime.State.StartInTray}, no_tray={EditUi.NoTray}");
 
             _vm = new MainViewModel(host);
             var icon = LoadAppIcon();
@@ -103,7 +105,6 @@ public partial class App : Application
             if (icon is not null) _window.Icon = icon;
             host.UpdateCheckHandler = _window.CheckUpdatesFromHeader;
             host.AssociationsHandler = _window.OpenAssociationsFromHeader;
-            desktop.MainWindow = _window;
 
             var menu = new NativeMenu();
             _trayTexts.Clear();
@@ -182,8 +183,19 @@ public partial class App : Application
 
             Localizer.Instance.PropertyChanged += (_, _) => Dispatcher.UIThread.Post(UpdateTrayLocalization);
 
-            _window.WindowState = WindowState.Maximized;
-            _window.Show();
+            // «Запускать свёрнуто в трей»: не назначаем окно главному окну жизненного
+            // цикла (иначе Avalonia покажет его сама) и не зовём Show(). При этом
+            // API уже поднят в конструкторе модели, а трей и фоновые операции живут.
+            if (runtime.State.StartInTray)
+            {
+                _window.ShowInTaskbar = false;
+            }
+            else
+            {
+                desktop.MainWindow = _window;
+                _window.WindowState = WindowState.Maximized;
+                _window.Show();
+            }
 
             var cli = Environment.GetCommandLineArgs();
             if (cli.Contains("--shot-region-file")) Dispatcher.UIThread.Post(() => ScreenshotTools.Region(true));
@@ -191,7 +203,13 @@ public partial class App : Application
 
             var file = Program.FirstFilePath(Environment.GetCommandLineArgs().Skip(1).ToArray());
             if (file is not null)
-                Dispatcher.UIThread.Post(() => _vm?.OpenPath(file));
+                Dispatcher.UIThread.Post(() =>
+                {
+                    // Открытие файла — явное действие пользователя. Оно обязано
+                    // показать окно даже при настройке «Запускать свёрнуто в трей».
+                    ShowMainWindow();
+                    _vm?.OpenPath(file);
+                });
 
             desktop.Exit += (_, _) =>
             {
@@ -216,15 +234,22 @@ public partial class App : Application
     internal void ShowMainWindow()
     {
         if (_window is null) return;
-        if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
-        if (_window.WindowState != WindowState.Maximized) _window.WindowState = WindowState.Maximized;
-        if (!_window.IsVisible) _window.Show();
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+            desktop.MainWindow = _window;
+            _window.ShowInTaskbar = true;
+            if (!_window.IsVisible) _window.Show();
+        // Normal→Maximized после Show: у скрытого или свёрнутого окна одна
+        // только установка Maximized до показа может не дойти до платформы.
+        _window.WindowState = WindowState.Normal;
+        _window.WindowState = WindowState.Maximized;
         if (!_window.Topmost)
         {
             _window.Topmost = true;
             _window.Topmost = false;
         }
         _window.Activate();
-        if (_window.TryGetPlatformHandle() is { } handle) SetForegroundWindow(handle.Handle);
+        var handle = _window.TryGetPlatformHandle();
+        if (handle is not null) SetForegroundWindow(handle.Handle);
+        ProgramLog.Write($"показ главного окна: visible={_window.IsVisible}, state={_window.WindowState}, handle={(handle is not null)}");
     }
 }

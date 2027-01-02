@@ -73,7 +73,31 @@ public sealed class AvaloniaDialogs : IDialogService
                 _assocWindow.Activate();
                 return;
             }
-            _assocWindow = new AssociationsWindow(_runtime, map, _dir, onApplied);
+            // Окно редактирует черновик. Закрытие без «Применить привязки»
+            // не меняет ни настройки, ни ассоциации Windows.
+            var draft = new Dictionary<string, AssociationEntry>(map.Count, StringComparer.OrdinalIgnoreCase);
+            foreach (var (ext, entry) in map)
+                draft[ext] = new AssociationEntry
+                {
+                    Ext = entry.Ext,
+                    Description = entry.Description,
+                    Mode = entry.Mode,
+                    Enabled = entry.Enabled,
+                    Split = entry.Split,
+                    Color = entry.Color
+                };
+            _assocWindow = new AssociationsWindow(_runtime, draft, _dir, () =>
+            {
+                foreach (var (ext, entry) in draft)
+                {
+                    if (!map.TryGetValue(ext, out var target)) continue;
+                    target.Mode = entry.Mode;
+                    target.Enabled = entry.Enabled;
+                    target.Split = entry.Split;
+                    target.Color = entry.Color;
+                }
+                onApplied();
+            });
             _assocWindow.Closed += (_, _) => _assocWindow = null;
             _assocWindow.Show(_owner);
             _assocWindow.Activate();

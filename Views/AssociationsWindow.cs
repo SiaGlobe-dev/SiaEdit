@@ -40,7 +40,6 @@ public sealed class AssociationsWindow : SiaSectionsSettingsWindow
 
         SetHeaderPrimaryAction("ICON-011", "assoc_win.apply", ApplyAll);
         InitializeSections("assoc_win.title", "assoc_win.subtitle", BuildSections());
-        Closed += (_, _) => _onApplied();
     }
 
     private IReadOnlyList<SiaSettingsSection> BuildSections()
@@ -188,6 +187,7 @@ public sealed class AssociationsWindow : SiaSectionsSettingsWindow
 
     private void ApplyAll()
     {
+        ProgramLog.Write("настройка привязок: нажата кнопка применения");
         try
         {
             string exe = Environment.ProcessPath ?? Path.Combine(_dir, "SiaEdit.exe");
@@ -198,6 +198,7 @@ public sealed class AssociationsWindow : SiaSectionsSettingsWindow
         }
         catch (Exception e)
         {
+            ProgramLog.WriteCrash("настройка привязок: применение", e);
             _statusKind = "failed";
             _statusArgs = new object[] { e.Message };
         }

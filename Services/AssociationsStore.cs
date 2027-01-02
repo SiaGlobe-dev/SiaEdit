@@ -18,11 +18,16 @@ public static class AssociationsStore
         {
             if (!File.Exists(path))
             {
+                ProgramLog.Write($"настройки привязок: файл не найден, создаю все выключенными — {path}");
                 Save(path, map);
                 return map;
             }
             string text = File.ReadAllText(path, Encoding.UTF8);
-            if (JsonNode.Parse(text) is not JsonObject obj) return map;
+            if (JsonNode.Parse(text) is not JsonObject obj)
+            {
+                ProgramLog.Write($"настройки привязок: неожиданная форма JSON, применяю все выключенными — {path}");
+                return map;
+            }
             foreach (var kv in obj)
             {
                 if (kv.Value is not JsonObject item) continue;
@@ -33,7 +38,14 @@ public static class AssociationsStore
                 entry.Color = item["color"]?.GetValue<string>() ?? entry.Color;
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            ProgramLog.WriteCrash($"настройки привязок: чтение {path}", ex);
+        }
+        var enabled = new List<string>();
+        foreach (var (ext, entry) in map)
+            if (entry.Enabled) enabled.Add(ext);
+        ProgramLog.Write($"настройки привязок: загружено из {path}; включено={enabled.Count} [{string.Join(", ", enabled)}]");
         return map;
     }
 
@@ -52,6 +64,9 @@ public static class AssociationsStore
                 };
             File.WriteAllText(path, obj.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), new UTF8Encoding(false));
         }
-        catch { }
+        catch (Exception ex)
+        {
+            ProgramLog.WriteCrash($"настройки привязок: запись {path}", ex);
+        }
     }
 }

@@ -5,7 +5,7 @@ using SiaGlobe.UI.Kit.Updates;
 
 namespace SiaEdit.Services;
 
-/// <summary>Обновление через именной SiaSetup-User-Utilities.exe из родительской папки комплекта.</summary>
+/// <summary>Обновление через универсальный SiaSetup.exe из родительской папки комплекта.</summary>
 internal static class Updater
 {
     /// <summary>Автопроверок при запуске нет: SiaSetup открывается только по кнопке.</summary>
@@ -14,7 +14,7 @@ internal static class Updater
     public static SiaSetupLaunchResult Start(bool silent)
     {
         _ = silent;
-        return SiaSetupLauncher.TryLaunch(AppContext.BaseDirectory, "SiaSetup-User-Utilities.exe", Log);
+        return SiaSetupLauncher.TryLaunch(AppContext.BaseDirectory, "SiaSetup.exe", Log);
     }
 
     public static void Log(string message) => ProgramLog.Write("обновление: " + message);

@@ -4,6 +4,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using SiaEdit.ViewModels;
 
 namespace SiaEdit.Services;
@@ -28,14 +29,18 @@ public sealed class EditApiServer
             _http = new HttpListener();
             _http.Prefixes.Add($"http://127.0.0.1:{_port}/");
             _http.Start();
+            ProgramLog.Write($"API: слушаю http://127.0.0.1:{_port}/");
             _ = Task.Run(ApiLoop);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            ProgramLog.WriteCrash($"API: не удалось запустить http://127.0.0.1:{_port}/", ex);
+        }
     }
 
     public void Stop()
     {
-        try { _http?.Stop(); } catch { }
+        try { _http?.Stop(); } catch (Exception ex) { ProgramLog.WriteCrash("API: остановка слушателя", ex); }
         _http = null;
     }
 
@@ -45,14 +50,25 @@ public sealed class EditApiServer
         {
             HttpListenerContext ctx;
             try { ctx = await _http.GetContextAsync(); }
-            catch { break; }
+            catch (Exception ex)
+            {
+                if (_http is { IsListening: true }) ProgramLog.WriteCrash("API: ожидание HTTP-запроса", ex);
+                break;
+            }
 
+            var method = "?";
+            var path = "/";
+            var target = "/";
             try
             {
-                var path = ctx.Request.Url?.AbsolutePath ?? "/";
+                method = ctx.Request.HttpMethod ?? "?";
+                path = ctx.Request.Url?.AbsolutePath ?? "/";
+                target = ctx.Request.Url?.PathAndQuery ?? path;
                 var query = ctx.Request.Url?.Query ?? "";
                 string body;
                 var code = 200;
+                if (path != "/api/state" && path != "/api/version")
+                    ProgramLog.Write($"API→ {method} {target}");
 
                 switch (path)
                 {
@@ -72,20 +88,28 @@ public sealed class EditApiServer
                     case "/api/open":
                     {
                         var file = System.Web.HttpUtility.ParseQueryString(query).Get("path");
-                        if (!string.IsNullOrWhiteSpace(file)) _vm.OpenFromApi(file!);
-                        body = "{\"ok\":true}";
+                        var hasFile = !string.IsNullOrWhiteSpace(file);
+                        var opened = true;
+                        // Не отвечаем второй копии, пока UI-поток действительно не
+                        // показал окно и не открыл файл. Иначе процесс-инициатор
+                        // завершается раньше, чем просьба выполнена.
+                        await Dispatcher.UIThread.InvokeAsync(() =>
+                        {
+                            _vm.ShowWindowRequested?.Invoke();
+                            if (hasFile)
+                            {
+                                _vm.OpenPath(file!);
+                                opened = _vm.LastOpenSucceeded;
+                            }
+                        });
+                        if (hasFile)
+                        {
+                            body = new JsonObject { ["ok"] = opened, ["opened"] = opened }.ToJsonString();
+                            if (!opened) code = 422;
+                        }
+                        else body = "{\"ok\":true}";
                         break;
                     }
-                    case "/api/assoc/set":
-                    {
-                        var ext = System.Web.HttpUtility.ParseQueryString(query).Get("ext") ?? "";
-                        var on = System.Web.HttpUtility.ParseQueryString(query).Get("on") != "0";
-                        body = _vm.SetAssociationFromApi(ext, on).ToJsonString();
-                        break;
-                    }
-                    case "/api/associations/apply":
-                        body = _vm.ApplyAssociationsFromApi().ToJsonString();
-                        break;
                     case "/api/convert":
                     {
                         var enc = System.Web.HttpUtility.ParseQueryString(query).Get("enc") ?? DocumentService.Utf8;
@@ -97,7 +121,10 @@ public sealed class EditApiServer
                         body = "{\"ok\":true}";
                         break;
                     case "/api/window":
-                        _vm.ShowWindowRequested?.Invoke();
+                        // HTTP-запрос приходит в фоновом потоке: показ окна и
+                        // MainWindow-состояние можно менять только в UI-потоке.
+                        // Ждём выполнения, чтобы ok означал уже показанное окно.
+                        await Dispatcher.UIThread.InvokeAsync(() => _vm.ShowWindowRequested?.Invoke());
                         body = "{\"ok\":true}";
                         break;
                     case "/api/language":
@@ -123,8 +150,13 @@ public sealed class EditApiServer
                 ctx.Response.ContentType = "application/json; charset=utf-8";
                 await ctx.Response.OutputStream.WriteAsync(bytes, 0, bytes.Length);
                 ctx.Response.Close();
+                ProgramLog.Write($"API← {method} {path}: {code}, {bytes.Length} байт");
             }
-            catch { try { ctx.Response.Abort(); } catch { } }
+            catch (Exception ex)
+            {
+                ProgramLog.WriteCrash($"API {method} {target}", ex);
+                try { ctx.Response.Abort(); } catch { }
+            }
         }
     }
 }
